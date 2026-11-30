@@ -1,0 +1,52 @@
+{
+  "manifestVersion": 2,
+  "id": "agy-usage-local",
+  "name": "AGY Usage",
+  "version": "0.1.0",
+  "description": "Local lightweight Antigravity CLI (agy) quota monitor in the Orca status bar.",
+  "author": {
+    "name": "heycqing",
+    "url": "https://github.com/heycqing"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/heycqing/orca-agy-usage",
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    }
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "agyUsage.refresh",
+        "title": "AGY Usage: Refresh Quota",
+        "when": "global"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "agy-usage",
+        "text": "AGY --",
+        "icon": "gauge",
+        "tone": "neutral",
+        "tooltip": "Antigravity (agy) 用量 · 点击刷新",
+        "command": "agyUsage.refresh"
+      }
+    ],
+    "panels": [
+      {
+        "id": "details",
+        "title": "AGY Usage",
+        "icon": "gauge",
+        "entry": "panel/index.html",
+        "ui": "html"
+      }
+    ]
+  }
+}

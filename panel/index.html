@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AGY Usage</title>
+    <style>
+      :root {
+        --bar-ok: #10b981;
+        --bar-warn: #f59e0b;
+        --bar-danger: #ef4444;
+        --surface-subtle: rgba(255, 255, 255, 0.03);
+        --surface-pill: rgba(255, 255, 255, 0.08);
+        --track-bg: rgba(255, 255, 255, 0.09);
+      }
+
+      html.light {
+        --surface-subtle: rgba(0, 0, 0, 0.03);
+        --surface-pill: rgba(0, 0, 0, 0.07);
+        --track-bg: rgba(0, 0, 0, 0.09);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--orca-background, #0d1015);
+        color: var(--orca-foreground, #e6edf3);
+        font-family: var(--orca-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+        font-size: 13px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .root {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--orca-foreground, #e6edf3);
+        white-space: nowrap;
+      }
+
+      .subtitle {
+        font-size: 12px;
+        color: var(--orca-muted-foreground, #8b949e);
+        white-space: nowrap;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .updated-at {
+        font-size: 11px;
+        color: var(--orca-muted-foreground, #8b949e);
+        white-space: nowrap;
+      }
+
+      .icon-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--orca-muted-foreground, #8b949e);
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .icon-btn:hover:not(:disabled) {
+        background: var(--surface-pill);
+        color: var(--orca-foreground, #e6edf3);
+      }
+
+      .icon-btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+
+      .spin {
+        animation: spin 0.9s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .mode-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--orca-muted-foreground, #8b949e);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 3px 7px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .mode-btn:hover {
+        background: var(--surface-pill);
+        color: var(--orca-foreground, #e6edf3);
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        padding: 2px;
+        border-radius: 8px;
+        border: 1px solid var(--orca-border, rgba(255, 255, 255, 0.1));
+        background: var(--surface-subtle);
+      }
+
+      .seg-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--orca-muted-foreground, #8b949e);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+
+      .seg-btn.active {
+        background: var(--surface-pill);
+        color: var(--orca-foreground, #e6edf3);
+        font-weight: 600;
+      }
+
+      .seg-btn:not(.active):hover {
+        color: var(--orca-foreground, #e6edf3);
+      }
+
+      .error-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        background: rgba(245, 158, 11, 0.08);
+        color: #fbbf24;
+        font-size: 12px;
+      }
+
+      html.light .error-banner {
+        color: #b45309;
+      }
+
+      .error-text {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .retry-btn {
+        appearance: none;
+        border: 1px solid rgba(245, 158, 11, 0.45);
+        background: transparent;
+        color: inherit;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 2px 8px;
+        border-radius: 5px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .retry-btn:hover {
+        background: rgba(245, 158, 11, 0.14);
+      }
+
+      .cards {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card {
+        border: 1px solid var(--orca-border, rgba(255, 255, 255, 0.1));
+        background: var(--orca-card, #12161c);
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .card-head {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .card-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .card-title {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--orca-foreground, #e6edf3);
+      }
+
+      .card-models {
+        font-size: 11px;
+        color: var(--orca-muted-foreground, #8b949e);
+        padding-left: 22px;
+      }
+
+      .buckets {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .bucket {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .bucket-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .bucket-label {
+        font-size: 12px;
+        color: var(--orca-foreground, #e6edf3);
+        min-width: 0;
+      }
+
+      .bucket-label strong {
+        font-weight: 600;
+      }
+
+      .bucket-reset {
+        color: var(--orca-muted-foreground, #8b949e);
+        font-weight: 400;
+      }
+
+      .bucket-pct {
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--orca-foreground, #e6edf3);
+        flex-shrink: 0;
+      }
+
+      .track {
+        width: 100%;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--track-bg);
+        overflow: hidden;
+      }
+
+      .fill {
+        height: 100%;
+        border-radius: 999px;
+        transition: width 0.25s ease;
+      }
+
+      /* Compact layout matching left side of reference */
+      .compact-list {
+        border: 1px solid var(--orca-border, rgba(255, 255, 255, 0.1));
+        background: var(--orca-card, #12161c);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+
+      .compact-item {
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .compact-item + .compact-item {
+        border-top: 1px solid var(--orca-border, rgba(255, 255, 255, 0.08));
+      }
+
+      .compact-top {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+      }
+
+      .compact-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--orca-foreground, #e6edf3);
+        white-space: nowrap;
+      }
+
+      .compact-reset {
+        font-size: 12px;
+        color: var(--orca-muted-foreground, #8b949e);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .compact-metrics {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-left: 22px;
+      }
+
+      .mini-metric {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+      }
+
+      .mini-name {
+        color: var(--orca-muted-foreground, #8b949e);
+      }
+
+      .mini-track {
+        width: 34px;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--track-bg);
+        overflow: hidden;
+      }
+
+      .mini-fill {
+        height: 100%;
+        border-radius: 999px;
+      }
+
+      .mini-pct {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--orca-foreground, #e6edf3);
+      }
+
+      .empty-card {
+        border: 1px solid var(--orca-border, rgba(255, 255, 255, 0.1));
+        background: var(--orca-card, #12161c);
+        border-radius: 10px;
+        padding: 22px 14px;
+        text-align: center;
+        color: var(--orca-muted-foreground, #8b949e);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .empty-title {
+        color: var(--orca-foreground, #e6edf3);
+        font-weight: 600;
+        font-size: 13px;
+      }
+
+      .footer-note {
+        font-size: 11px;
+        color: var(--orca-muted-foreground, #8b949e);
+        padding: 0 2px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="root"></div>
+    <script>
+      const LAYOUT_STORAGE_KEY = 'agyUsage.viewLayout.v1'
+      let currentState = {
+        loading: false,
+        snapshot: null,
+        lastAttemptAt: null,
+        error: null,
+        displayMode: 'remaining'
+      }
+      let viewLayout = 'detailed'
+
+      const ICON_REFRESH = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>'
+      const ICON_ARROWS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15V4"/><path d="m3 8 4-4 4 4"/><path d="M17 9v11"/><path d="m21 16-4 4-4-4"/></svg>'
+      const ICON_GEMINI = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 4.4 4.6 8.4 9 9-4.4.6-8.4 4.6-9 9-.6-4.4-4.6-8.4-9-9 4.4-.6 8.4-4.6 9-9Z"/></svg>'
+      const ICON_CLAUDE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07 19.07 4.93"/></svg>'
+      const ICON_DEFAULT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12 16 8"/></svg>'
+
+      function esc(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+      }
+
+      function groupIcon(name) {
+        if (/gemini/i.test(name)) return ICON_GEMINI
+        if (/claude|gpt|3p/i.test(name)) return ICON_CLAUDE
+        return ICON_DEFAULT
+      }
+
+      function shortGroupName(name) {
+        if (/gemini/i.test(name)) return 'Gemini'
+        if (/claude|gpt|3p/i.test(name)) return 'Claude · GPT'
+        return name
+      }
+
+      function cleanModelsDesc(desc) {
+        if (!desc) return ''
+        return desc.replace(/^Models within this group:\s*/i, '').trim()
+      }
+
+      function humanResetZh(resetTimeIso) {
+        if (!resetTimeIso) return ''
+        const target = Date.parse(resetTimeIso)
+        if (!Number.isFinite(target)) return ''
+        const diffMs = target - Date.now()
+        if (diffMs <= 0) return '已重置'
+        const totalMin = Math.floor(diffMs / 60000)
+        if (totalMin <= 0) return '1分钟内重置'
+        const days = Math.floor(totalMin / 1440)
+        const hours = Math.floor((totalMin % 1440) / 60)
+        const mins = totalMin % 60
+        if (days > 0) return hours > 0 ? `${days}天${hours}小时后重置` : `${days}天后重置`
+        if (hours > 0) return mins > 0 ? `${hours}小时${mins}分钟后重置` : `${hours}小时后重置`
+        return `${mins}分钟后重置`
+      }
+
+      function relativeUpdatedZh(ts) {
+        if (!ts) return '未更新'
+        const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000))
+        if (diffSec < 45) return '更新于 刚刚'
+        const mins = Math.floor(diffSec / 60)
+        if (mins < 60) return `更新于 ${mins} 分钟前`
+        const hours = Math.floor(mins / 60)
+        return `更新于 ${hours} 小时前`
+      }
+
+      function windowTitle(windowName, fallback) {
+        if (windowName === '5h') return '5h'
+        if (windowName === 'weekly') return '每周'
+        return fallback || windowName
+      }
+
+      function compactWindowTitle(windowName, fallback) {
+        if (windowName === '5h') return '5h'
+        if (windowName === 'weekly') return '周'
+        return fallback || windowName
+      }
+
+      function barColor(remainingPercent) {
+        if (remainingPercent <= 10) return 'var(--bar-danger)'
+        if (remainingPercent <= 30) return 'var(--bar-warn)'
+        return 'var(--bar-ok)'
+      }
+
+      function shownPercent(bucket, mode) {
+        const rem = Math.max(0, Math.min(100, bucket.remainingPercent))
+        return mode === 'used' ? 100 - rem : rem
+      }
+
+      function tightestResetForGroup(group) {
+        if (!group.buckets || group.buckets.length === 0) return ''
+        let best = group.buckets[0]
+        for (const b of group.buckets) {
+          if (b.remainingFraction < best.remainingFraction) best = b
+        }
+        return humanResetZh(best.resetTime)
+      }
+
+      function render() {
+        const app = document.getElementById('app')
+        if (!app) return
+        const mode = currentState.displayMode === 'used' ? 'used' : 'remaining'
+        const modeLabel = mode === 'used' ? '已用' : '剩余'
+        const snapshot = currentState.snapshot
+        const updatedText = currentState.loading
+          ? '刷新中…'
+          : snapshot
+            ? relativeUpdatedZh(snapshot.fetchedAt)
+            : '手动刷新'
+
+        const headerHtml = `
+          <div class="header">
+            <div class="header-left">
+              <span class="title">使用量</span>
+              <span class="subtitle">· agy</span>
+              <button class="icon-btn" id="btn-refresh" title="手动刷新" ${currentState.loading ? 'disabled' : ''}>
+                <span class="${currentState.loading ? 'spin' : ''}" style="display:inline-flex">${ICON_REFRESH}</span>
+              </button>
+            </div>
+            <div class="header-right">
+              <span class="updated-at">${esc(updatedText)}</span>
+              <button class="mode-btn" id="btn-mode" title="切换显示已用 / 剩余百分比">
+                <span>${modeLabel}</span>
+                ${ICON_ARROWS}
+              </button>
+            </div>
+          </div>
+          <div class="segmented" role="tablist" aria-label="视图切换">
+            <button class="seg-btn ${viewLayout === 'detailed' ? 'active' : ''}" id="tab-detailed" role="tab">详细</button>
+            <button class="seg-btn ${viewLayout === 'compact' ? 'active' : ''}" id="tab-compact" role="tab">精简</button>
+          </div>
+        `
+
+        const errorHtml = currentState.error
+          ? `
+            <div class="error-banner">
+              <span class="error-text" title="${esc(currentState.error)}">${esc(currentState.error)}</span>
+              <button class="retry-btn" id="btn-retry">重试</button>
+            </div>
+          `
+          : ''
+
+        let bodyHtml = ''
+        if (!snapshot) {
+          bodyHtml = `
+            <div class="empty-card">
+              <div class="empty-title">${currentState.loading ? '正在查询 agy 用量…' : '暂无用量数据'}</div>
+              <div>${currentState.loading ? '正在通过本地 agy CLI 获取实时配额，请稍候' : '点击上方刷新按钮或底部状态栏 AGY 项查询'}</div>
+            </div>
+          `
+        } else if (viewLayout === 'compact') {
+          const rows = snapshot.groups
+            .map((group) => {
+              const resetText = tightestResetForGroup(group)
+              const metrics = group.buckets
+                .map((b) => {
+                  const pct = shownPercent(b, mode)
+                  const color = barColor(b.remainingPercent)
+                  const fillWidth = Math.max(pct > 0 ? 4 : 0, Math.min(100, pct))
+                  return `
+                    <span class="mini-metric">
+                      <span class="mini-name">${esc(compactWindowTitle(b.window, b.name))}</span>
+                      <span class="mini-track"><span class="mini-fill" style="width:${fillWidth}%;background:${color}"></span></span>
+                      <span class="mini-pct">${pct}%</span>
+                    </span>
+                  `
+                })
+                .join('')
+              return `
+                <div class="compact-item">
+                  <div class="compact-top">
+                    <span style="display:inline-flex;color:var(--orca-muted-foreground)">${groupIcon(group.name)}</span>
+                    <span class="compact-name">${esc(shortGroupName(group.name))}</span>
+                    ${resetText ? `<span class="compact-reset">· ${esc(resetText)}</span>` : ''}
+                  </div>
+                  <div class="compact-metrics">${metrics}</div>
+                </div>
+              `
+            })
+            .join('')
+          bodyHtml = `<div class="compact-list">${rows}</div>`
+        } else {
+          const cards = snapshot.groups
+            .map((group) => {
+              const models = cleanModelsDesc(group.description)
+              const bucketsHtml = group.buckets
+                .map((b) => {
+                  const pct = shownPercent(b, mode)
+                  const resetText = humanResetZh(b.resetTime)
+                  const color = barColor(b.remainingPercent)
+                  const fillWidth = Math.max(pct > 0 ? 3 : 0, Math.min(100, pct))
+                  return `
+                    <div class="bucket">
+                      <div class="bucket-row">
+                        <span class="bucket-label">
+                          <strong>${esc(windowTitle(b.window, b.name))}</strong>
+                          ${resetText ? `<span class="bucket-reset"> · ${esc(resetText)}</span>` : ''}
+                        </span>
+                        <span class="bucket-pct">${pct}%</span>
+                      </div>
+                      <div class="track">
+                        <div class="fill" style="width:${fillWidth}%;background:${color}"></div>
+                      </div>
+                    </div>
+                  `
+                })
+                .join('')
+              return `
+                <div class="card">
+                  <div class="card-head">
+                    <div class="card-title-row">
+                      <div class="card-title">
+                        <span style="display:inline-flex;color:var(--orca-muted-foreground)">${groupIcon(group.name)}</span>
+                        <span>${esc(group.name)}</span>
+                      </div>
+                    </div>
+                    ${models ? `<div class="card-models">${esc(models)}</div>` : ''}
+                  </div>
+                  <div class="buckets">${bucketsHtml}</div>
+                </div>
+              `
+            })
+            .join('')
+          bodyHtml = `<div class="cards">${cards}</div>`
+        }
+
+        const footerHtml = `
+          <div class="footer-note">
+            <span>当前显示: ${modeLabel}百分比</span>
+            <span>点击状态栏或刷新按钮更新</span>
+          </div>
+        `
+
+        app.innerHTML = headerHtml + errorHtml + bodyHtml + footerHtml
+
+        document.getElementById('btn-refresh')?.addEventListener('click', triggerRefresh)
+        document.getElementById('btn-retry')?.addEventListener('click', triggerRefresh)
+        document.getElementById('btn-mode')?.addEventListener('click', toggleDisplayMode)
+        document.getElementById('tab-detailed')?.addEventListener('click', () => setLayout('detailed'))
+        document.getElementById('tab-compact')?.addEventListener('click', () => setLayout('compact'))
+      }
+
+      async function triggerRefresh() {
+        if (currentState.loading) return
+        currentState = { ...currentState, loading: true, error: null }
+        render()
+        try {
+          const next = await orca.plugin.request('usage.refresh')
+          currentState = next
+        } catch (err) {
+          currentState = {
+            ...currentState,
+            loading: false,
+            error: err?.message || String(err)
+          }
+        }
+        render()
+      }
+
+      async function toggleDisplayMode() {
+        const nextMode = currentState.displayMode === 'used' ? 'remaining' : 'used'
+        currentState = { ...currentState, displayMode: nextMode }
+        render()
+        try {
+          const next = await orca.plugin.request('usage.setDisplayMode', { mode: nextMode })
+          currentState = next
+          render()
+        } catch {
+          // keep local toggle if worker request fails
+        }
+      }
+
+      async function setLayout(nextLayout) {
+        if (viewLayout === nextLayout) return
+        viewLayout = nextLayout
+        render()
+        try {
+          await orca.storage.set(LAYOUT_STORAGE_KEY, nextLayout)
+        } catch {
+          // ignore storage error
+        }
+      }
+
+      async function init() {
+        orca.plugin.on('usage.updated', (next) => {
+          currentState = next
+          render()
+        })
+        orca.on('theme', () => render())
+
+        try {
+          const savedLayout = await orca.storage.get(LAYOUT_STORAGE_KEY)
+          if (savedLayout === 'compact' || savedLayout === 'detailed') {
+            viewLayout = savedLayout
+          }
+        } catch {
+          // ignore
+        }
+
+        render()
+        try {
+          currentState = await orca.plugin.request('usage.get')
+          render()
+        } catch (err) {
+          currentState = {
+            ...currentState,
+            error: err?.message || String(err)
+          }
+          render()
+        }
+
+        // Update relative "更新于 X 分钟前" label locally in DOM without calling agy.
+        setInterval(() => {
+          if (currentState.snapshot && !currentState.loading) {
+            render()
+          }
+        }, 30000)
+      }
+
+      void init()
+    </script>
+  </body>
+</html>
